@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JETEDUZ — Ustoz Paneli</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════ THEME ══════════ */
+:root{
+  --bg:#f0f4ff;--surface:#fff;--s2:#f5f7ff;--border:#dde4ff;
+  --text:#1e1b4b;--muted:#6b7280;--accent:#6366f1;--a2:#ec4899;
+  --a3:#10b981;--gold:#f59e0b;--red:#ef4444;
+  --shadow:0 4px 24px rgba(99,102,241,.13);--r:14px;
+}
+[data-dark]{
+  --bg:#0d0d1a;--surface:#13132a;--s2:#1a1a30;--border:#2a2a4a;
+  --text:#e8eaff;--muted:#8080b0;--accent:#818cf8;
+  --shadow:0 4px 24px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;}
+
+/* ══════════ AUTH PAGE ══════════ */
+#pageAuth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(99,102,241,.15) 0%,transparent 70%);}
+.auth-card{background:var(--surface);border:1.5px solid var(--border);border-radius:24px;padding:36px 32px;
+  width:100%;max-width:440px;box-shadow:var(--shadow);animation:up .5s ease;}
+@keyframes up{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.auth-logo{text-align:center;margin-bottom:28px;}
+.auth-logo-ico{font-size:52px;display:block;animation:spin 20s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.auth-title{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;color:var(--accent);}
+.auth-sub{font-size:13px;color:var(--muted);margin-top:4px;}
+
+/* ══════════ MAIN APP ══════════ */
+#pageApp{display:none;min-height:100vh;}
+.layout{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--surface);border-right:1.5px solid var(--border);
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0;}
+.sb-logo{padding:20px 20px 16px;border-bottom:1.5px solid var(--border);}
+.sb-logo h1{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:800;color:var(--accent);}
+.sb-logo p{font-size:11px;color:var(--muted);margin-top:2px;}
+
+.sb-nav{padding:12px 8px;flex:1;}
+.sb-section{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:1.5px;
+  text-transform:uppercase;padding:12px 12px 5px;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;
+  cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);transition:.15s;
+  border-left:3px solid transparent;margin-bottom:1px;}
+.sb-item:hover{color:var(--text);background:var(--s2);}
+.sb-item.on{color:var(--accent);background:rgba(99,102,241,.1);border-left-color:var(--accent);}
+
+.sb-footer{padding:12px;border-top:1.5px solid var(--border);}
+.user-pill{display:flex;align-items:center;gap:9px;background:var(--s2);border:1.5px solid var(--border);
+  border-radius:12px;padding:10px 12px;margin-bottom:8px;}
+.ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--a2));
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0;}
+.u-name{font-size:13px;font-weight:700;line-height:1.2;}
+.u-role{font-size:10px;color:var(--muted);}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;}
+.content-body{padding:28px;max-width:1000px;}
+
+/* PAGE HEADER */
+.ph{margin-bottom:24px;}
+.ph h2{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:700;}
+.ph p{color:var(--muted);font-size:13px;margin-top:3px;}
+
+/* SECTIONS */
+.sec{display:none;}
+.sec.on{display:block;}
+
+/* CARDS */
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:16px;}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.ct{font-weight:800;font-size:15px;}
+.cs{font-size:12px;color:var(--muted);margin-top:2px;}
+.ctr{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:9px 18px;border-radius:10px;border:none;
+  font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:.18s;}
+.btn-p{background:var(--accent);color:#fff;}
+.btn-p:hover{background:#4f46e5;transform:translateY(-1px);}
+.btn-s{background:var(--a3);color:#fff;}
+.btn-s:hover{background:#059669;}
+.btn-d{background:#fef2f2;border:1.5px solid #fecaca;color:var(--red);}
+.btn-d:hover{background:var(--red);color:#fff;}
+.btn-g{background:transparent;border:1.5px solid var(--border);color:var(--muted);}
+.btn-g:hover{border-color:var(--accent);color:var(--accent);}
+.btn-go{background:var(--gold);color:#000;}
+.btn-go:hover{background:#d97706;}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px;}
+
+/* FORM */
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:5px;
+  letter-spacing:.4px;text-transform:uppercase;}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--s2);border:1.5px solid var(--border);border-radius:10px;
+  padding:10px 13px;color:var(--text);font-family:'Nunito',sans-serif;font-size:14px;
+  font-weight:600;outline:none;transition:.2s;appearance:none;}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.15);}
+.field textarea{resize:vertical;min-height:70px;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.stat-c{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:16px;text-align:center;}
+.sv{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:800;color:var(--accent);}
+.sl{font-size:11px;color:var(--muted);margin-top:2px;font-weight:700;}
+
+/* TABLE */
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:9px 13px;font-size:10px;font-weight:800;color:var(--muted);
+  text-transform:uppercase;letter-spacing:1px;border-bottom:1.5px solid var(--border);}
+td{padding:11px 13px;font-size:13px;border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--s2);}
+
+/* BADGE */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;}
+.bg-g{background:#d1fae5;color:#065f46;}
+.bg-b{background:#dbeafe;color:#1d4ed8;}
+.bg-y{background:#fef3c7;color:#92400e;}
+.bg-r{background:#fee2e2;color:#991b1b;}
+[data-dark] .bg-g{background:#052e16;color:#4ade80;}
+[data-dark] .bg-b{background:#1e3a5f;color:#93c5fd;}
+[data-dark] .bg-y{background:#44250a;color:#fcd34d;}
+[data-dark] .bg-r{background:#450a0a;color:#fca5a5;}
+
+/* ALERT */
+.alert{padding:11px 14px;border-radius:10px;font-size:13px;margin-bottom:12px;line-height:1.6;}
+.al-i{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;}
+.al-s{background:#f0fdf4;border:1px solid #86efac;color:#166534;}
+.al-w{background:#fffbeb;border:1px solid #fde68a;color:#92400e;}
+.al-e{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;}
+[data-dark] .al-i{background:#1e3a5f;border-color:#2563eb;color:#93c5fd;}
+[data-dark] .al-s{background:#052e16;border-color:#16a34a;color:#4ade80;}
+[data-dark] .al-w{background:#44250a;border-color:#d97706;color:#fcd34d;}
+[data-dark] .al-e{background:#450a0a;border-color:#dc2626;color:#fca5a5;}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;z-index:200;padding:16px;}
+.modal.on{display:flex;}
+.m-card{background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:28px;
+  width:100%;max-width:540px;max-height:90vh;overflow-y:auto;animation:up .2s ease;}
+.m-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.m-title{font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;}
+.m-close{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--border);background:var(--s2);
+  color:var(--muted);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.m-close:hover{background:var(--border);}
+
+/* API URL card */
+.api-box{background:var(--s2);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;}
+.api-url{font-family:monospace;font-size:12px;color:var(--accent);word-break:break-all;cursor:pointer;}
+.api-url:hover{text-decoration:underline;}
+
+/* ICON picker */
+.icon-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.icon-opt{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--border);
+  background:var(--s2);cursor:pointer;font-size:16px;display:flex;align-items:center;
+  justify-content:center;transition:.15s;}
+.icon-opt:hover,.icon-opt.on{border-color:var(--accent);background:rgba(99,102,241,.12);}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:var(--bg);
+  border-radius:12px;padding:11px 18px;font-weight:700;font-size:13px;
+  opacity:0;transition:.3s;z-index:999;display:flex;align-items:center;gap:8px;}
+.toast.on{opacity:1;}
+
+/* NO DATA */
+.nodata{text-align:center;padding:48px 20px;color:var(--muted);}
+.nodata .ic{font-size:40px;margin-bottom:10px;}
+
+/* LOADING */
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+
+/* Tabs */
+.tabs{display:flex;border-bottom:1.5px solid var(--border);margin-bottom:20px;gap:2px;}
+.tab{padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted);
+  border-bottom:2.5px solid transparent;transition:.15s;margin-bottom:-1.5px;}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* SEARCH */
+.search-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.s-input{flex:1;min-width:150px;background:var(--s2);border:1.5px solid var(--border);
+  border-radius:10px;padding:9px 12px;color:var(--text);font-family:'Nunito',sans-serif;
+  font-size:13px;outline:none;transition:.2s;}
+.s-input:focus{border-color:var(--accent);}
+
+/* Segment */
+.seg{display:flex;gap:4px;background:var(--s2);border:1.5px solid var(--border);
+  border-radius:10px;padding:3px;}
+.sb{padding:7px 12px;border:none;border-radius:7px;background:transparent;
+  font-family:'Nunito',sans-serif;font-weight:700;font-size:12px;color:var(--muted);
+  cursor:pointer;transition:.2s;}
+.sb.on{background:var(--accent);color:#fff;}
+
+/* Error in form */
+.ferr{color:var(--red);font-size:12px;margin-top:4px;display:none;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .row2,.row3{grid-template-columns:1fr;}
+  .content-body{padding:16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ AUTH ══════════ -->
+<div id="pageAuth">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="auth-logo-ico">⚡</span>
+      <div class="auth-title">JETEDUZ</div>
+      <div class="auth-sub">Ustoz paneli — So'zlar va natijalar</div>
+    </div>
+
+    <!-- API URL -->
+    <div class="field">
+      <label>🔗 Apps Script API URL</label>
+      <input id="aApi" type="text" placeholder="https://script.google.com/macros/s/.../exec"
+        autocomplete="off" spellcheck="false" oninput="onAuthApiChange()">
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+        ❓ Google Apps Script-dan deploy qilingan URL
+      </div>
+    </div>
+
+    <div id="authTabs">
+      <div class="tabs" style="margin-bottom:16px;">
+        <div class="tab on" id="tabLogin" onclick="switchAuthTab('login')">Kirish</div>
+        <div class="tab" id="tabReg" onclick="switchAuthTab('reg')">Ro'yxatdan o'tish</div>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="formLogin">
+        <div class="field"><label>Login</label><input id="aLogin" type="text" placeholder="login" autocomplete="username"></div>
+        <div class="field"><label>Parol</label><input id="aPass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+        <div id="loginErr" class="alert al-e" style="display:none;"></div>
+        <button class="btn btn-p" style="width:100%;padding:12px;font-size:15px;" onclick="doLogin()">
+          <span class="spin" id="loginSpin" style="display:none;"></span>Kirish →
+        </button>
+        <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--muted);">
+          Admin: <code>admin / jeteduz2024</code>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="formReg" style="display:none">
+        <div class="alert al-i">📝 Ro'yxatdan o'tgandan so'ng admin tasdiqlaydi</div>
+        <div class="row2">
+          <div class="field"><label>Ism Familiya</label><input id="rName" placeholder="Aziz Karimov"></div>
+          <div class="field"><label>Login</label><input id="rLogin" placeholder="a_karimov" autocomplete="username"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Parol (min 6)</label><input type="password" id="rPass" placeholder="••••••••"></div>
+          <div class="field"><label>Fan</label><input id="rFan" placeholder="Matematika"></div>
+        </div>
+        <div class="field"><label>Maktab</label><input id="rMaktab" placeholder="1-sonli maktab, Toshkent"></div>
+        <div id="regErr" class="alert al-e" style="display:none;"></div>
+        <div id="regOk" class="alert al-s" style="display:none;"></div>
+        <button class="btn btn-p" style="width:100%;padding:12px;font-size:15px;" onclick="doRegister()">
+          <span class="spin" id="regSpin" style="display:none;"></span>Ro'yxatdan o'tish →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MAIN APP ══════════ -->
+<div id="pageApp">
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sb-logo">
+        <h1>⚡ JETEDUZ</h1>
+        <p>Ustoz Paneli</p>
+      </div>
+      <nav class="sb-nav">
+        <div class="sb-section">Asosiy</div>
+        <div class="sb-item on" onclick="goSec('dashboard',this)">📊 Dashboard</div>
+        <div class="sb-section">So'zlar</div>
+        <div class="sb-item" onclick="goSec('words',this)">📝 So'zlar</div>
+        <div class="sb-item" onclick="goSec('import',this)">📤 Import</div>
+        <div class="sb-section">Natijalar</div>
+        <div class="sb-item" onclick="goSec('results',this)">📋 Natijalar</div>
+        <div class="sb-section">Ulashish</div>
+        <div class="sb-item" onclick="goSec('share',this)">🔗 Havola</div>
+        <div id="sbAdmin" style="display:none">
+          <div class="sb-section">Admin</div>
+          <div class="sb-item" onclick="goSec('admin',this)">⚙️ Ustozlar</div>
+        </div>
+      </nav>
+      <div class="sb-footer">
+        <div class="user-pill">
+          <div class="ava" id="sbAva">U</div>
+          <div>
+            <div class="u-name" id="sbName">Ustoz</div>
+            <div class="u-role" id="sbRole">Ustoz</div>
+          </div>
+        </div>
+        <button class="btn btn-g" style="width:100%;margin-top:4px;" onclick="doLogout()">🚪 Chiqish</button>
+      </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="content">
+      <div class="content-body">
+
+        <!-- DASHBOARD -->
+        <div id="sec-dashboard" class="sec on">
+          <div class="ph"><h2>Salom, <span id="dashName">Ustoz</span>! 👋</h2><p>Sizning so'zlar panelingiz</p></div>
+          <div class="stats-row">
+            <div class="stat-c"><div class="sv" id="dsSoz">—</div><div class="sl">So'zlar</div></div>
+            <div class="stat-c"><div class="sv" id="dsKat">—</div><div class="sl">Kategoriyalar</div></div>
+            <div class="stat-c"><div class="sv" id="dsNat">—</div><div class="sl">Natijalar</div></div>
+            <div class="stat-c"><div class="sv" id="dsOq">—</div><div class="sl">O'quvchilar</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="ct">🔗 O'yin havolasi</div><div class="cs">O'quvchilarga shu havolani bering</div></div>
+              <button class="btn btn-go btn-sm" onclick="copyGameUrl()">📋 Nusxalash</button></div>
+            <div class="api-box"><div class="api-url" id="gameUrl" onclick="copyGameUrl()">Sozlamalardan URL kiriting...</div></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px;">👆 Bosib nusxalash</div>
+          </div>
+          <div class="card" style="background:linear-gradient(135deg,rgba(99,102,241,.08),rgba(236,72,153,.08));">
+            <div class="ct" style="margin-bottom:10px;">📋 Boshlash uchun qadamlar</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.9;">
+              <b style="color:var(--text);">1.</b> "So'zlar" bo'limidan so'z qo'shing<br>
+              <b style="color:var(--text);">2.</b> "Havola" bo'limidan o'yin URL ni sozlang<br>
+              <b style="color:var(--text);">3.</b> Havolani o'quvchilarga yuboring<br>
+              <b style="color:var(--text);">4.</b> "Natijalar" bo'limidan kuzating
+            </div>
+          </div>
+        </div>
+
+        <!-- WORDS -->
+        <div id="sec-words" class="sec">
+          <div class="ph"><h2>📝 So'zlar</h2><p id="wordCountSub">Yuklanmoqda...</p></div>
+          <div class="card">
+            <div class="card-head">
+              <div class="ct">So'zlar bazasi</div>
+              <div class="ctr">
+                <button class="btn btn-g btn-sm" onclick="loadWords()">🔄</button>
+                <button class="btn btn-p" onclick="openAddWord()">+ So'z qo'shish</button>
+              </div>
+            </div>
+            <div class="search-row">
+              <input class="s-input" placeholder="🔍 Qidirish..." id="wSearch" oninput="renderWordTable()">
+              <select class="s-input" style="max-width:160px;" id="wKatFilter" onchange="renderWordTable()">
+                <option value="">Barcha kategoriyalar</option>
+              </select>
+              <div class="seg">
+                <button class="sb on" onclick="wLevelFilter('',this)">Barchasi</button>
+                <button class="sb" onclick="wLevelFilter('easy',this)">Oson</button>
+                <button class="sb" onclick="wLevelFilter('medium',this)">O'rta</button>
+                <button class="sb" onclick="wLevelFilter('hard',this)">Qiyin</button>
+              </div>
+            </div>
+            <div id="wordTableWrap"></div>
+          </div>
+        </div>
+
+        <!-- IMPORT -->
+        <div id="sec-import" class="sec">
+          <div class="ph"><h2>📤 Import</h2><p>So'zlarni toplu yuklash</p></div>
+
+          <div class="card">
+            <div class="card-head"><div class="ct">📊 Google Sheets orqali import</div></div>
+            <div class="alert al-i">
+              Jadval ustunlari: <b>A: So'z | B: Izoh | C: Kategoriya | D: Daraja | E: Icon</b><br>
+              Sheets faylini <b>Hammaga o'qish</b> ruxsatiga o'ting (Share → Anyone with link → Viewer)
+            </div>
+            <div class="field"><label>📋 Google Sheets URL</label>
+              <input id="gsUrl" placeholder="https://docs.google.com/spreadsheets/d/.../edit"></div>
+            <div class="field"><label>Varaq nomi (Sheet name)</label>
+              <input id="gsSheet" placeholder="Sheet1" value="Sheet1"></div>
+            <div id="gsErr" class="alert al-e" style="display:none;"></div>
+            <div id="gsOk" class="alert al-s" style="display:none;"></div>
+            <button class="btn btn-p" onclick="importFromSheets()">
+              <span class="spin" id="gsSpin" style="display:none;"></span>📥 Import qilish
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="ct">📋 CSV orqali import</div></div>
+            <div class="alert al-i">
+              Har qatorda: <code>so'z, izoh, kategoriya, daraja, emoji</code><br>
+              Daraja: <code>easy</code> / <code>medium</code> / <code>hard</code>
+            </div>
+            <div class="field">
+              <label>CSV matni</label>
+              <textarea id="csvText" rows="6"
+                placeholder="OLMA,Daraxtda o'sadigan shirin meva,Mevalar,easy,🍎
+NOK,Sariq uzunchoq meva,Mevalar,easy,🍐
+MAKTAB,Bilim yurti,Atrofimiz,medium,🏫"></textarea>
+            </div>
+            <div class="field"><label>Yoki CSV fayl yuklang</label>
+              <input type="file" id="csvFile" accept=".csv,.txt" onchange="loadCsvFile()" style="color:var(--text)"></div>
+            <div id="csvPrev" class="alert al-s" style="display:none;"></div>
+            <button class="btn btn-p" onclick="doCSVImport()">📥 Import qilish</button>
+            &nbsp;
+            <button class="btn btn-g btn-sm" onclick="downloadSample()">⬇ Namuna CSV</button>
+          </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div id="sec-results" class="sec">
+          <div class="ph"><h2>📋 Natijalar</h2><p>O'quvchi natijalari</p></div>
+          <div class="card">
+            <div class="card-head">
+              <div class="ct">O'quvchilar</div>
+              <div class="ctr">
+                <button class="btn btn-g btn-sm" onclick="loadResults()">🔄 Yangilash</button>
+                <button class="btn btn-go btn-sm" onclick="exportResults()">⬇ CSV eksport</button>
+              </div>
+            </div>
+            <div id="resultsWrap">
+              <div class="nodata"><div class="ic">📋</div><p>Natijalar yuklanmoqda...</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SHARE -->
+        <div id="sec-share" class="sec">
+          <div class="ph"><h2>🔗 O'yin havolasi</h2><p>Sozlamalar va ulashish</p></div>
+          <div class="card">
+            <div class="card-head"><div class="ct">⚙️ URL sozlamalari</div></div>
+            <div class="field"><label>Apps Script URL (bu sahifaga kirish uchun ishlatgan URL)</label>
+              <input id="cfApi" placeholder="https://script.google.com/macros/s/.../exec" oninput="updateGameUrl()"></div>
+            <div class="field"><label>O'yin HTML sahifasi URL (hosting'dagi manzil)</label>
+              <input id="cfGame" placeholder="https://username.github.io/sozlar-oyini.html" oninput="updateGameUrl()"></div>
+            <div class="field"><label>Standart til</label>
+              <select id="cfLang" onchange="updateGameUrl()">
+                <option value="uz">🇺🇿 O'zbekcha</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="en">🇬🇧 English</option>
+              </select>
+            </div>
+            <button class="btn btn-p" onclick="saveShareCfg()">💾 Saqlash</button>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="ct">🔗 Tayyor havola</div>
+              <button class="btn btn-go btn-sm" onclick="copyGameUrl()">📋 Nusxalash</button></div>
+            <div class="api-box"><div class="api-url" id="shareUrlDisp" onclick="copyGameUrl()">—</div></div>
+            <div style="margin-top:16px;" id="qrWrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="ct">📤 Telegram shablonlari</div></div>
+            <div id="tgTpls"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN -->
+        <div id="sec-admin" class="sec">
+          <div class="ph"><h2>⚙️ Ustozlar</h2><p>Foydalanuvchilarni boshqarish</p></div>
+          <div class="card">
+            <div class="card-head">
+              <div class="ct">Ustozlar ro'yxati</div>
+              <div class="ctr">
+                <button class="btn btn-g btn-sm" onclick="loadTeachers()">🔄</button>
+                <button class="btn btn-p" onclick="openAddTeacher()">+ Ustoz qo'shish</button>
+              </div>
+            </div>
+            <div id="teachersWrap">
+              <div class="nodata"><div class="ic">👥</div><p>Yuklanmoqda...</p></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ══════════ ADD WORD MODAL ══════════ -->
+<div class="modal" id="mWord">
+  <div class="m-card">
+    <div class="m-head">
+      <div class="m-title" id="mWordTitle">So'z qo'shish</div>
+      <button class="m-close" onclick="closeM('mWord')">✕</button>
+    </div>
+    <div class="row2">
+      <div class="field"><label>📝 So'z</label>
+        <input id="ww" placeholder="OLMA" style="text-transform:uppercase;font-weight:800;font-size:16px;letter-spacing:2px;"
+          oninput="this.value=this.value.toUpperCase()"></div>
+      <div class="field"><label>🏷 Kategoriya</label>
+        <input id="wk" placeholder="Mevalar" list="wkList"><datalist id="wkList"></datalist></div>
+    </div>
+    <div class="field"><label>💡 Izoh / Ko'rsatma</label>
+      <textarea id="wi" rows="2" placeholder="So'zni tasvirlovchi qisqa izoh..."></textarea></div>
+    <div class="row3">
+      <div class="field"><label>🎯 Daraja</label>
+        <select id="wd">
+          <option value="easy">🟢 Oson</option>
+          <option value="medium" selected>🟡 O'rta</option>
+          <option value="hard">🔴 Qiyin</option>
+        </select>
+      </div>
+      <div class="field"><label>😊 Icon emoji</label>
+        <input id="wico" placeholder="🍎" maxlength="2" oninput="document.getElementById('wicoPrev').textContent=this.value||'❓'">
+      </div>
+      <div class="field"><label>🌐 Til</label>
+        <select id="wtil">
+          <option value="uz">🇺🇿 UZ</option>
+          <option value="ru">🇷🇺 RU</option>
+          <option value="en">🇬🇧 EN</option>
+          <option value="all">🌐 Hammasi</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Tez icon tanlash: <span id="wicoPrev" style="font-size:22px;">❓</span></label>
+      <div class="icon-grid" id="iconGrid"></div>
+    </div>
+    <div id="wErr" class="alert al-e" style="display:none;"></div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-p" style="flex:1;" onclick="saveWord()">
+        <span class="spin" id="wSpin" style="display:none;"></span>💾 Saqlash
+      </button>
+      <button class="btn btn-g" onclick="closeM('mWord')">Bekor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TEACHER MODAL -->
+<div class="modal" id="mTeacher">
+  <div class="m-card">
+    <div class="m-head"><div class="m-title">👤 Ustoz qo'shish</div><button class="m-close" onclick="closeM('mTeacher')">✕</button></div>
+    <div class="row2">
+      <div class="field"><label>Ism Familiya</label><input id="tn" placeholder="Aziz Karimov"></div>
+      <div class="field"><label>Login</label><input id="tl" placeholder="a_karimov"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Parol</label><input type="text" id="tp" placeholder="parol123"></div>
+      <div class="field"><label>Fan</label><input id="tf" placeholder="Matematika"></div>
+    </div>
+    <div class="field"><label>Maktab</label><input id="tm" placeholder="1-sonli maktab"></div>
+    <div id="tErr" class="alert al-e" style="display:none;"></div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-p" style="flex:1;" onclick="saveTeacher()">Saqlash</button>
+      <button class="btn btn-g" onclick="closeM('mTeacher')">Bekor</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════ */
+let CU = null; // current user
+let apiUrl = '';
+let allWords = [];
+let allResults = [];
+let allTeachers = [];
+let editWordId = null;
+let wLevelF = '';
+let dark = localStorage.getItem('adm_dark') === '1';
+
+const ADMIN_CREDS = { login: 'admin', pass: 'jeteduz2024' };
+
+/* ══════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  if (dark) document.body.setAttribute('data-dark','');
+
+  const savedApi = localStorage.getItem('adm_api') || '';
+  if (savedApi) {
+    apiUrl = savedApi;
+    document.getElementById('aApi').value = savedApi;
+  }
+
+  // Restore session
+  const saved = sessionStorage.getItem('adm_cu');
+  if (saved) {
+    CU = JSON.parse(saved);
+    enterApp();
+    return;
+  }
+
+  document.getElementById('pageAuth').style.display = 'flex';
+
+  buildIconGrid();
+  loadShareCfg();
+  renderTgTemplates();
+});
+
+/* ══════════════════════════════════════════════════
+   API HELPERS
+══════════════════════════════════════════════════ */
+async function apiFetch(params) {
+  const url = apiUrl + '?' + new URLSearchParams(params);
+  const r = await fetch(url, { mode: 'cors', redirect: 'follow' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function apiPost(body) {
+  const r = await fetch(apiUrl, {
+    method: 'POST', mode: 'cors', redirect: 'follow',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+function onAuthApiChange() {
+  apiUrl = document.getElementById('aApi').value.trim();
+  if (apiUrl) localStorage.setItem('adm_api', apiUrl);
+}
+
+/* ══════════════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════════════ */
+function switchAuthTab(t) {
+  document.getElementById('tabLogin').classList.toggle('on', t==='login');
+  document.getElementById('tabReg').classList.toggle('on', t==='reg');
+  document.getElementById('formLogin').style.display = t==='login'?'block':'none';
+  document.getElementById('formReg').style.display   = t==='reg'?'block':'none';
+}
+
+async function doLogin() {
+  const login = document.getElementById('aLogin').value.trim();
+  const pass  = document.getElementById('aPass').value.trim();
+  const errEl = document.getElementById('loginErr');
+  errEl.style.display='none';
+  if (!login||!pass) { errEl.textContent='Login va parolni kiriting!'; errEl.style.display='block'; return; }
+
+  if (!apiUrl) { errEl.textContent='API URL ni kiriting!'; errEl.style.display='block'; return; }
+
+  const sp = document.getElementById('loginSpin');
+  sp.style.display='inline-block';
+
+  try {
+    // Test ping first
+    await apiFetch({ action:'ping' });
+  } catch(e) {
+    sp.style.display='none';
+    errEl.textContent='API URL ishlamayapti! URL ni tekshiring.';
+    errEl.style.display='block';
+    return;
+  }
+
+  try {
+    const res = await apiFetch({ action:'login', login, pass });
+    sp.style.display='none';
+    if (!res.ok) { errEl.textContent = res.error || 'Xato!'; errEl.style.display='block'; return; }
+    CU = res.user;
+    sessionStorage.setItem('adm_cu', JSON.stringify(CU));
+    enterApp();
+  } catch(e) {
+    sp.style.display='none';
+    errEl.textContent='Xato: ' + e.message;
+    errEl.style.display='block';
+  }
+}
+
+async function doRegister() {
+  const name   = document.getElementById('rName').value.trim();
+  const login  = document.getElementById('rLogin').value.trim();
+  const pass   = document.getElementById('rPass').value.trim();
+  const fan    = document.getElementById('rFan').value.trim();
+  const maktab = document.getElementById('rMaktab').value.trim();
+  const errEl  = document.getElementById('regErr');
+  const okEl   = document.getElementById('regOk');
+  errEl.style.display='none'; okEl.style.display='none';
+
+  if (!name||!login||!pass||!fan) { errEl.textContent='Barcha maydonlarni to\'ldiring!'; errEl.style.display='block'; return; }
+  if (pass.length < 6) { errEl.textContent='Parol kamida 6 belgi bo\'lishi kerak!'; errEl.style.display='block'; return; }
+  if (!apiUrl) { errEl.textContent='API URL ni kiriting!'; errEl.style.display='block'; return; }
+
+  const sp = document.getElementById('regSpin');
+  sp.style.display='inline-block';
+
+  try {
+    const res = await apiPost({ action:'registerTeacher', ism:name, login, pass, fan, maktab });
+    sp.style.display='none';
+    if (!res.ok) { errEl.textContent = res.error||'Xato!'; errEl.style.display='block'; return; }
+    okEl.textContent = '✅ Muvaffaqiyatli ro\'yxatdan o\'tdingiz! Admin tasdiqlashini kuting: @javlon9992';
+    okEl.style.display='block';
+  } catch(e) {
+    sp.style.display='none';
+    errEl.textContent='Xato: ' + e.message;
+    errEl.style.display='block';
+  }
+}
+
+function enterApp() {
+  document.getElementById('pageAuth').style.display='none';
+  document.getElementById('pageApp').style.display='block';
+
+  document.getElementById('sbAva').textContent  = CU.ism[0].toUpperCase();
+  document.getElementById('sbName').textContent = CU.ism;
+  document.getElementById('sbRole').textContent = CU.rol==='admin'?'👑 Admin':'👩‍🏫 Ustoz';
+  document.getElementById('dashName').textContent = CU.ism;
+
+  if (CU.rol==='admin') document.getElementById('sbAdmin').style.display='block';
+
+  loadShareCfg();
+  renderTgTemplates();
+  loadWords();
+  loadResults();
+  if (CU.rol==='admin') loadTeachers();
+
+  // Prefill share fields
+  if (apiUrl) document.getElementById('cfApi').value = apiUrl;
+}
+
+function doLogout() {
+  sessionStorage.removeItem('adm_cu');
+  location.reload();
+}
+
+/* ══════════════════════════════════════════════════
+   SECTIONS
+══════════════════════════════════════════════════ */
+function goSec(id, el) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.sb-item').forEach(s => s.classList.remove('on'));
+  document.getElementById('sec-' + id).classList.add('on');
+  el?.classList.add('on');
+  if (id==='results') loadResults();
+  if (id==='admin') loadTeachers();
+}
+
+/* ══════════════════════════════════════════════════
+   WORDS
+══════════════════════════════════════════════════ */
+async function loadWords() {
+  try {
+    const fan = CU.rol==='admin' ? '' : (CU.fan || '');
+    const res = await apiFetch({ action:'words', fan });
+    allWords = res.words || [];
+    renderWordTable();
+    updateDash();
+  } catch(e) {
+    toast('❌ So\'zlar yuklanmadi: ' + e.message);
+  }
+}
+
+function renderWordTable() {
+  const wrap = document.getElementById('wordTableWrap');
+  const search = document.getElementById('wSearch').value.toLowerCase();
+  const katF   = document.getElementById('wKatFilter').value;
+
+  const filtered = allWords.filter(w =>
+    (!search || w.soz.toLowerCase().includes(search) || (w.izoh||'').toLowerCase().includes(search)) &&
+    (!katF || w.kategoriya === katF) &&
+    (!wLevelF || w.daraja === wLevelF)
+  );
+
+  document.getElementById('wordCountSub').textContent = `${allWords.length} ta so'z (${filtered.length} ko'rsatilmoqda)`;
+
+  // Update category filter
+  const kats = [...new Set(allWords.map(w=>w.kategoriya).filter(Boolean))];
+  const katSel = document.getElementById('wKatFilter');
+  const curKat = katSel.value;
+  katSel.innerHTML = '<option value="">Barcha kategoriyalar</option>' + kats.map(k=>`<option value="${k}" ${k===curKat?'selected':''}>${k}</option>`).join('');
+  // Update datalist
+  document.getElementById('wkList').innerHTML = kats.map(k=>`<option value="${k}">`).join('');
+
+  if (!filtered.length) {
+    wrap.innerHTML = '<div class="nodata"><div class="ic">📝</div><p>So\'zlar topilmadi. + tugmasini bosing!</p></div>';
+    return;
+  }
+
+  wrap.innerHTML = `<div class="tw"><table>
+    <thead><tr><th>Icon</th><th>So'z</th><th>Izoh</th><th>Kategoriya</th><th>Daraja</th><th>Fan</th><th>Til</th><th>Amal</th></tr></thead>
+    <tbody>
+    ${filtered.map(w=>`<tr>
+      <td style="font-size:22px;">${w.icon||'❓'}</td>
+      <td><strong style="font-size:15px;letter-spacing:1px;">${w.soz}</strong></td>
+      <td style="color:var(--muted);max-width:180px;font-size:12px;">${w.izoh||'—'}</td>
+      <td><span class="badge bg-b">${w.kategoriya||'—'}</span></td>
+      <td><span class="badge ${w.daraja==='easy'?'bg-g':w.daraja==='hard'?'bg-r':'bg-y'}">${w.daraja==='easy'?'🟢':w.daraja==='hard'?'🔴':'🟡'} ${w.daraja==='easy'?'Oson':w.daraja==='hard'?'Qiyin':'O\'rta'}</span></td>
+      <td style="font-size:12px;color:var(--muted);">${w.fan||'—'}</td>
+      <td>${w.til==='uz'?'🇺🇿':w.til==='ru'?'🇷🇺':w.til==='en'?'🇬🇧':'🌐'}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-g btn-sm" onclick='editWord(${JSON.stringify(w)})' style="margin-right:4px;">✏️</button>
+        <button class="btn btn-d btn-sm" onclick="deleteWord('${w.id}')">🗑</button>
+      </td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function wLevelFilter(v, btn) {
+  wLevelF = v;
+  document.querySelectorAll('#sec-words .sb').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderWordTable();
+}
+
+function openAddWord() {
+  editWordId = null;
+  document.getElementById('mWordTitle').textContent = 'So\'z qo\'shish';
+  ['ww','wi','wico'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('wk').value='';
+  document.getElementById('wd').value='medium';
+  document.getElementById('wtil').value='uz';
+  document.getElementById('wicoPrev').textContent='❓';
+  document.getElementById('wErr').style.display='none';
+  openM('mWord');
+}
+
+function editWord(w) {
+  editWordId = w.id;
+  document.getElementById('mWordTitle').textContent = 'So\'zni tahrirlash';
+  document.getElementById('ww').value  = w.soz || '';
+  document.getElementById('wk').value  = w.kategoriya || '';
+  document.getElementById('wi').value  = w.izoh || '';
+  document.getElementById('wd').value  = w.daraja || 'medium';
+  document.getElementById('wico').value= w.icon || '';
+  document.getElementById('wtil').value= w.til || 'uz';
+  document.getElementById('wicoPrev').textContent = w.icon||'❓';
+  document.getElementById('wErr').style.display='none';
+  openM('mWord');
+}
+
+async function saveWord() {
+  const soz  = document.getElementById('ww').value.trim().toUpperCase();
+  const kat  = document.getElementById('wk').value.trim() || 'Umumiy';
+  const izoh = document.getElementById('wi').value.trim();
+  const dar  = document.getElementById('wd').value;
+  const ico  = document.getElementById('wico').value.trim() || '❓';
+  const til  = document.getElementById('wtil').value;
+  const errEl= document.getElementById('wErr');
+  errEl.style.display='none';
+
+  if (!soz) { errEl.textContent='So\'z kiriting!'; errEl.style.display='block'; return; }
+  if (soz.length < 2) { errEl.textContent='So\'z kamida 2 harfdan iborat bo\'lishi kerak!'; errEl.style.display='block'; return; }
+
+  const sp = document.getElementById('wSpin');
+  sp.style.display='inline-block';
+
+  try {
+    if (editWordId) {
+      // Edit: delete old + add new (simple approach)
+      await apiPost({ action:'deleteWord', id:editWordId, login:CU.login, pass:getPass() });
+    }
+    const res = await apiPost({
+      action:'addWord', soz, kategoriya:kat, izoh, daraja:dar, icon:ico, til,
+      fan: CU.rol==='admin' ? (kat || 'Umumiy') : (CU.fan || 'Umumiy'),
+      login: CU.login, pass: getPass()
+    });
+    sp.style.display='none';
+    if (!res.ok) { errEl.textContent = res.error||'Xato!'; errEl.style.display='block'; return; }
+    toast('✅ So\'z saqlandi!');
+    closeM('mWord');
+    loadWords();
+  } catch(e) {
+    sp.style.display='none';
+    errEl.textContent = 'Xato: ' + e.message;
+    errEl.style.display='block';
+  }
+}
+
+async function deleteWord(id) {
+  if (!confirm('So\'zni o\'chirasizmi?')) return;
+  try {
+    const res = await apiPost({ action:'deleteWord', id, login:CU.login, pass:getPass() });
+    if (!res.ok) { toast('❌ ' + (res.error||'Xato!')); return; }
+    toast('✅ O\'chirildi!');
+    allWords = allWords.filter(w => w.id != id);
+    renderWordTable();
+    updateDash();
+  } catch(e) { toast('❌ Xato: ' + e.message); }
+}
+
+/* ══════════════════════════════════════════════════
+   IMPORT
+══════════════════════════════════════════════════ */
+function loadCsvFile() {
+  const f = document.getElementById('csvFile').files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    document.getElementById('csvText').value = e.target.result;
+    const n = e.target.result.trim().split('\n').filter(l=>l.trim()).length;
+    const p = document.getElementById('csvPrev');
+    p.textContent = `✅ ${n} ta qator topildi`; p.style.display='block';
+  };
+  r.readAsText(f);
+}
+
+async function doCSVImport() {
+  const text = document.getElementById('csvText').value.trim();
+  if (!text) { toast('❌ CSV bo\'sh!'); return; }
+  const lines = text.split('\n').filter(l=>l.trim());
+  let ok=0, fail=0;
+  for (const line of lines) {
+    const p = line.split(',').map(s=>s.trim().replace(/^"|"$/g,'').trim());
+    if (!p[0]) continue;
+    try {
+      const res = await apiPost({
+        action:'addWord', soz:p[0].toUpperCase(), izoh:p[1]||'', kategoriya:p[2]||'Umumiy',
+        daraja:p[3]||'medium', icon:p[4]||'❓',
+        fan: CU.rol==='admin'?(p[2]||'Umumiy'):(CU.fan||'Umumiy'),
+        login:CU.login, pass:getPass(), til:'uz'
+      });
+      if (res.ok) ok++; else fail++;
+    } catch(e) { fail++; }
+  }
+  toast(`✅ ${ok} ta import qilindi${fail?', '+fail+' ta xato':''}!`);
+  document.getElementById('csvText').value='';
+  document.getElementById('csvPrev').style.display='none';
+  loadWords();
+}
+
+async function importFromSheets() {
+  const url   = document.getElementById('gsUrl').value.trim();
+  const sheet = document.getElementById('gsSheet').value.trim() || 'Sheet1';
+  const errEl = document.getElementById('gsErr');
+  const okEl  = document.getElementById('gsOk');
+  errEl.style.display='none'; okEl.style.display='none';
+
+  if (!url) { errEl.textContent='URL kiriting!'; errEl.style.display='block'; return; }
+
+  const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (!match) { errEl.textContent='URL noto\'g\'ri format!'; errEl.style.display='block'; return; }
+
+  const sp = document.getElementById('gsSpin');
+  sp.style.display='inline-block';
+
+  const csvUrl = `https://docs.google.com/spreadsheets/d/${match[1]}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheet)}`;
+  try {
+    const r = await fetch(csvUrl);
+    if (!r.ok) throw new Error('Sheets faylga kirish mumkin emas. "Hammaga o\'qish" ruxsatini bering!');
+    const text = await r.text();
+    document.getElementById('csvText').value = text.replace(/"/g,'');
+    sp.style.display='none';
+    await doCSVImport();
+    okEl.textContent='✅ Google Sheets dan import qilindi!'; okEl.style.display='block';
+  } catch(e) {
+    sp.style.display='none';
+    errEl.textContent = '❌ ' + e.message;
+    errEl.style.display='block';
+  }
+}
+
+function downloadSample() {
+  const s = `OLMA,Daraxtda o'sadigan shirin meva,Mevalar,easy,🍎\nNOK,Sariq uzunchoq meva,Mevalar,easy,🍐\nMAKTAB,Bilim yurti,Atrofimiz,medium,🏫\nKITOB,O'qiladigan narsa,Buyumlar,medium,📚\nKAPALAK,Rangli qanotli hasharot,Tabiat,hard,🦋`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));
+  a.download = 'namuna_sozlar.csv'; a.click();
+}
+
+/* ══════════════════════════════════════════════════
+   RESULTS
+══════════════════════════════════════════════════ */
+async function loadResults() {
+  const wrap = document.getElementById('resultsWrap');
+  try {
+    const fan = CU.rol==='admin' ? '' : (CU.fan||'');
+    const res = await apiFetch({ action:'results', fan, login:CU.login });
+    allResults = res.results || [];
+    renderResults();
+    updateDash();
+  } catch(e) {
+    wrap.innerHTML = `<div class="nodata"><div class="ic">❌</div><p>Natijalar yuklanmadi: ${e.message}</p></div>`;
+  }
+}
+
+function renderResults() {
+  const wrap = document.getElementById('resultsWrap');
+  if (!allResults.length) {
+    wrap.innerHTML = '<div class="nodata"><div class="ic">📋</div><p>Hali natijalar yo\'q</p></div>';
+    return;
+  }
+  wrap.innerHTML = `<div class="tw"><table>
+    <thead><tr><th>O'quvchi</th><th>Sinf</th><th>Fan</th><th>Ball</th><th>To'g'ri/Jami</th><th>Vaqt</th><th>Til</th><th>Sana</th></tr></thead>
+    <tbody>
+    ${allResults.map(r=>`<tr>
+      <td><strong>${r.ism||r.name||''}</strong></td>
+      <td>${r.sinf||r.class||''}</td>
+      <td>${r.fan||r.subject||''}</td>
+      <td><strong style="color:var(--accent);font-size:15px;">${r.ball||r.score||0}</strong></td>
+      <td>${r.togri||r.correct||0}/${r.jami||r.total||0}</td>
+      <td>${r.vaqt||r.time||0}s</td>
+      <td>${r.til==='uz'?'🇺🇿':r.til==='ru'?'🇷🇺':r.til==='en'?'🇬🇧':'🌐'}</td>
+      <td style="font-size:11px;color:var(--muted);">${r.sana||r.date||''}</td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function exportResults() {
+  if (!allResults.length) { toast('❌ Natijalar yo\'q!'); return; }
+  const csv = "Ism,Sinf,Fan,Ball,To'g'ri,Jami,Vaqt,Til,Sana\n" +
+    allResults.map(r=>`${r.ism||r.name},${r.sinf||r.class},${r.fan||r.subject},${r.ball||r.score},${r.togri||r.correct},${r.jami||r.total},${r.vaqt||r.time}s,${r.til},${r.sana||r.date}`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download = 'natijalar.csv'; a.click();
+}
+
+/* ══════════════════════════════════════════════════
+   DASHBOARD STATS
+══════════════════════════════════════════════════ */
+function updateDash() {
+  const kats = [...new Set(allWords.map(w=>w.kategoriya).filter(Boolean))];
+  const oqs  = [...new Set(allResults.map(r=>(r.ism||r.name)).filter(Boolean))];
+  document.getElementById('dsSoz').textContent = allWords.length;
+  document.getElementById('dsKat').textContent = kats.length;
+  document.getElementById('dsNat').textContent = allResults.length;
+  document.getElementById('dsOq').textContent  = oqs.length;
+  updateGameUrl();
+}
+
+/* ══════════════════════════════════════════════════
+   SHARE / URL
+══════════════════════════════════════════════════ */
+function loadShareCfg() {
+  const cfg = JSON.parse(localStorage.getItem('adm_share') || '{}');
+  if (cfg.cfApi)  document.getElementById('cfApi').value  = cfg.cfApi;
+  if (cfg.cfGame) document.getElementById('cfGame').value = cfg.cfGame;
+  if (cfg.cfLang) document.getElementById('cfLang').value = cfg.cfLang;
+  if (cfg.cfApi && !apiUrl) { apiUrl = cfg.cfApi; }
+  updateGameUrl();
+}
+
+function saveShareCfg() {
+  const cfg = {
+    cfApi:  document.getElementById('cfApi').value.trim(),
+    cfGame: document.getElementById('cfGame').value.trim(),
+    cfLang: document.getElementById('cfLang').value,
+  };
+  localStorage.setItem('adm_share', JSON.stringify(cfg));
+  if (cfg.cfApi) { apiUrl = cfg.cfApi; localStorage.setItem('adm_api', cfg.cfApi); }
+  updateGameUrl();
+  toast('✅ Saqlandi!');
+}
+
+function updateGameUrl() {
+  const cfGame = document.getElementById('cfGame')?.value.trim() || '';
+  const cfApi  = document.getElementById('cfApi')?.value.trim() || apiUrl;
+  const cfLang = document.getElementById('cfLang')?.value || 'uz';
+
+  let gameUrl = '';
+  if (cfGame && cfApi) {
+    gameUrl = `${cfGame}?api=${encodeURIComponent(cfApi)}&lang=${cfLang}`;
+  }
+
+  document.getElementById('gameUrl').textContent     = gameUrl || 'Sozlamalardan URL kiriting...';
+  document.getElementById('shareUrlDisp').textContent= gameUrl || '—';
+
+  if (gameUrl) {
+    document.getElementById('qrWrap').innerHTML =
+      `<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(gameUrl)}"
+        style="border-radius:12px;border:3px solid var(--border);" alt="QR">
+      <p style="font-size:11px;color:var(--muted);margin-top:6px;">O'ng tugma → Rasmni saqlash</p>`;
+  }
+}
+
+function copyGameUrl() {
+  const url = document.getElementById('shareUrlDisp').textContent;
+  if (!url || url==='—') { toast('❌ Avval URL ni sozlang!'); return; }
+  navigator.clipboard.writeText(url).catch(()=>{});
+  toast('📋 Havola nusxalandi!');
+}
+
+function renderTgTemplates() {
+  const el = document.getElementById('tgTpls');
+  if (!el) return;
+  const tpls = [
+    { t:'📣 O\'yin havolasi', b:`📚 Bugun darsimizda SO'Z O'YINI! 🔤
+
+Harflarni bosib so'zni topishingiz kerak 🎮
+⭐ Eng ko'p ball yig'gan g'olib!
+
+🔗 Havola: [HAVOLA]
+
+👤 Ism familyangizni va sinfingizni kiriting
+✅ Natijalaringiz ko'rinadi
+
+⚡ JETEDUZ metodlari bilan o'rganish qiziq!` },
+    { t:'📊 Natijalar e\'loni', b:`📊 SO'Z O'YINI — NATIJALAR!
+
+🥇 1-o'rin: [Ism] — [ball] ball
+🥈 2-o'rin: [Ism] — [ball] ball
+🥉 3-o'rin: [Ism] — [ball] ball
+
+👏 Barcha ishtirokchilarga katta rahmat!
+✨ Keyingi safar yanada ko'proq so'z!
+
+⚡ JETEDUZ metodlari | @javlon9992` },
+  ];
+  el.innerHTML = tpls.map(t=>`
+    <div style="margin-bottom:12px;background:var(--s2);border:1.5px solid var(--border);border-radius:12px;padding:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:13px;">${t.t}</strong>
+        <button class="btn btn-go btn-sm" onclick="copyText(\`${t.b.replace(/`/g,'\\`')}\`)">📋 Ko'chirish</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);white-space:pre-wrap;line-height:1.7;">${t.b}</div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════════════
+   TEACHERS (Admin)
+══════════════════════════════════════════════════ */
+async function loadTeachers() {
+  const wrap = document.getElementById('teachersWrap');
+  if (CU.rol!=='admin') return;
+  try {
+    const res = await apiFetch({ action:'teachers', login:ADMIN_CREDS.login, pass:ADMIN_CREDS.pass });
+    allTeachers = res.teachers || [];
+    renderTeachers();
+  } catch(e) {
+    wrap.innerHTML = `<div class="nodata"><div class="ic">❌</div><p>${e.message}</p></div>`;
+  }
+}
+
+function renderTeachers() {
+  const wrap = document.getElementById('teachersWrap');
+  if (!allTeachers.length) {
+    wrap.innerHTML = '<div class="nodata"><div class="ic">👥</div><p>Hali ustozlar yo\'q</p></div>';
+    return;
+  }
+  wrap.innerHTML = `<div class="tw"><table>
+    <thead><tr><th>Ism</th><th>Login</th><th>Fan</th><th>Maktab</th><th>Holat</th><th>Amal</th></tr></thead>
+    <tbody>
+    ${allTeachers.map(t=>`<tr>
+      <td><strong>${t.ism}</strong></td>
+      <td><code style="background:var(--s2);padding:2px 6px;border-radius:4px;font-size:11px;">${t.login}</code></td>
+      <td>${t.fan||'—'}</td>
+      <td style="font-size:12px;color:var(--muted);">${t.maktab||'—'}</td>
+      <td>${t.holat==='tasdiqlangan'?'<span class="badge bg-g">✅ Tasdiqlangan</span>':'<span class="badge bg-y">⏳ Kutmoqda</span>'}</td>
+      <td style="white-space:nowrap;">
+        ${t.holat!=='tasdiqlangan'?`<button class="btn btn-s btn-sm" onclick="approveTeacher('${t.id}')" style="margin-right:4px;">✅</button>`:''}
+        <button class="btn btn-d btn-sm" onclick="deleteTeacher('${t.id}')">🗑</button>
+      </td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function openAddTeacher() { openM('mTeacher'); }
+
+async function saveTeacher() {
+  const n=document.getElementById('tn').value.trim();
+  const l=document.getElementById('tl').value.trim();
+  const p=document.getElementById('tp').value.trim();
+  const f=document.getElementById('tf').value.trim();
+  const m=document.getElementById('tm').value.trim();
+  const err=document.getElementById('tErr');
+  err.style.display='none';
+  if (!n||!l||!p||!f) { err.textContent='Barcha maydonlarni to\'ldiring!'; err.style.display='block'; return; }
+  try {
+    const res = await apiPost({ action:'addTeacher', ism:n, login:l, pass:p, fan:f, maktab:m, adminLogin:ADMIN_CREDS.login, adminPass:ADMIN_CREDS.pass });
+    if (!res.ok) { err.textContent=res.error||'Xato!'; err.style.display='block'; return; }
+    toast('✅ Ustoz qo\'shildi!'); closeM('mTeacher'); loadTeachers();
+  } catch(e) { err.textContent='Xato: '+e.message; err.style.display='block'; }
+}
+
+async function approveTeacher(id) {
+  try {
+    const res = await apiPost({ action:'approveTeacher', id, login:ADMIN_CREDS.login, pass:ADMIN_CREDS.pass });
+    if (!res.ok) { toast('❌ '+(res.error||'Xato!')); return; }
+    toast('✅ Tasdiqlandi!'); loadTeachers();
+  } catch(e) { toast('❌ '+e.message); }
+}
+
+async function deleteTeacher(id) {
+  if (!confirm('Ustozni o\'chirasizmi?')) return;
+  try {
+    const res = await apiPost({ action:'deleteTeacher', id, login:ADMIN_CREDS.login, pass:ADMIN_CREDS.pass });
+    if (!res.ok) { toast('❌ '+(res.error||'Xato!')); return; }
+    toast('✅ O\'chirildi!'); loadTeachers();
+  } catch(e) { toast('❌ '+e.message); }
+}
+
+/* ══════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════ */
+function getPass() {
+  if (CU.rol==='admin') return ADMIN_CREDS.pass;
+  return sessionStorage.getItem('adm_pass') || '';
+}
+
+// Save pass in session on login
+const _origDoLogin = doLogin;
+
+function buildIconGrid() {
+  const icons = ['🍎','🍐','🍊','🍋','🍇','🍓','🥕','🧅','🐶','🐱','🐟','🐝','🏫','📚','✏️','🔬','🌍','⭐','💡','🎯','🏆','🔢','📐','🧮','🌿','🌸','🐛','🦋','🚀','🎮','🎪','🏃'];
+  const grid = document.getElementById('iconGrid');
+  grid.innerHTML = icons.map(ic =>
+    `<div class="icon-opt" onclick="pickIcon('${ic}')">${ic}</div>`
+  ).join('');
+}
+
+function pickIcon(ic) {
+  document.getElementById('wico').value = ic;
+  document.getElementById('wicoPrev').textContent = ic;
+  document.querySelectorAll('.icon-opt').forEach(el => el.classList.remove('on'));
+  event.target.classList.add('on');
+}
+
+function openM(id) { document.getElementById(id).classList.add('on'); }
+function closeM(id) { document.getElementById(id).classList.remove('on'); }
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('on'); }));
+
+let _tt;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent=msg; el.classList.add('on');
+  clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove('on'), 2800);
+}
+
+function copyText(t) { navigator.clipboard.writeText(t).catch(()=>{}); toast('📋 Ko\'chirildi!'); }
+
+// Enter key
+document.addEventListener('keydown', e => {
+  if (e.key==='Enter' && document.getElementById('pageAuth').style.display!=='none') doLogin();
+});
+</script>
+</body>
+</html>
