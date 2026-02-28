@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>JETEDUZ — So'z Topish O'yini</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   THEME VARIABLES
+═══════════════════════════════════════════════ */
+:root {
+  --bg:#eef2ff; --surface:#fff; --s2:#f5f7ff;
+  --border:#dde4ff; --text:#1e1b4b; --muted:#6b7280;
+  --accent:#6366f1; --a2:#ec4899; --a3:#10b981;
+  --gold:#f59e0b; --red:#ef4444; --blue:#3b82f6;
+  --shadow:0 4px 24px rgba(99,102,241,.14);
+  --r:14px;
+}
+[data-dark] {
+  --bg:#0d0d1a; --surface:#13132a; --s2:#1a1a30;
+  --border:#2a2a4a; --text:#e8eaff; --muted:#8080b0;
+  --accent:#818cf8; --shadow:0 4px 24px rgba(0,0,0,.5);
+}
+
+/* ═══════════════════════════════════════════════ RESET */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:16px;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
+
+/* ═══════════════════════════════════════════════ ANIMATED BG */
+.bg-orb{position:fixed;border-radius:50%;filter:blur(80px);opacity:.25;pointer-events:none;z-index:0;animation:orbFloat 12s ease-in-out infinite;}
+.bg-orb:nth-child(1){width:400px;height:400px;background:var(--accent);top:-100px;left:-100px;animation-delay:0s;}
+.bg-orb:nth-child(2){width:300px;height:300px;background:var(--a2);bottom:-80px;right:-80px;animation-delay:-4s;}
+.bg-orb:nth-child(3){width:250px;height:250px;background:var(--a3);top:40%;left:50%;animation-delay:-8s;}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(20px,-20px) scale(1.05);}66%{transform:translate(-15px,15px) scale(.97);}}
+[data-dark] .bg-orb{opacity:.08;}
+
+/* ═══════════════════════════════════════════════ SCREENS */
+#app{position:relative;z-index:1;min-height:100vh;}
+.screen{display:none;min-height:100vh;}
+.screen.show{display:flex;}
+
+/* ═══════════════════════════════════════════════ SETUP SCREEN */
+#screenSetup{flex-direction:column;align-items:center;justify-content:center;padding:16px;}
+
+.setup-wrap{width:100%;max-width:480px;}
+
+.logo-block{text-align:center;margin-bottom:28px;}
+.logo-emoji{font-size:64px;display:block;animation:logoBounce 2.5s ease-in-out infinite;}
+@keyframes logoBounce{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-10px) rotate(3deg);}}
+.logo-title{font-family:'Baloo 2',sans-serif;font-size:32px;font-weight:800;line-height:1;
+  background:linear-gradient(135deg,var(--accent),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{font-size:14px;color:var(--muted);margin-top:4px;}
+
+.setup-card{background:var(--surface);border:1.5px solid var(--border);border-radius:24px;padding:28px 24px;
+  box-shadow:var(--shadow);animation:fadeUp .5s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+/* theme + lang row */
+.toprow{display:flex;gap:8px;margin-bottom:16px;}
+.seg-group{display:flex;gap:4px;background:var(--s2);border:1.5px solid var(--border);border-radius:12px;padding:3px;flex:1;}
+.seg-btn{flex:1;padding:8px 6px;border:none;border-radius:9px;background:transparent;
+  font-family:'Nunito',sans-serif;font-weight:700;font-size:12px;color:var(--muted);
+  cursor:pointer;transition:all .2s;white-space:nowrap;}
+.seg-btn.on{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(99,102,241,.4);}
+
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px;letter-spacing:.4px;text-transform:uppercase;}
+.field input,.field select{
+  width:100%;background:var(--s2);border:1.5px solid var(--border);border-radius:12px;
+  padding:12px 14px;color:var(--text);font-family:'Nunito',sans-serif;font-size:15px;font-weight:600;
+  outline:none;transition:.2s;appearance:none;}
+.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.15);}
+.field input::placeholder{color:var(--muted);font-weight:400;}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+.api-box{background:var(--s2);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;}
+.api-box-label{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;}
+.api-box input{width:100%;background:none;border:none;outline:none;font-family:monospace;font-size:11.5px;color:var(--accent);word-break:break-all;}
+
+.err-box{background:#fef2f2;border:1.5px solid #fecaca;color:#dc2626;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:12px;display:none;}
+[data-dark] .err-box{background:#2d0a0a;border-color:#7f1d1d;color:#fca5a5;}
+
+.start-btn{
+  width:100%;padding:15px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;
+  font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:700;letter-spacing:.3px;
+  cursor:pointer;box-shadow:0 4px 20px rgba(99,102,241,.45);transition:.2s;
+}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(99,102,241,.55);}
+.start-btn:active{transform:translateY(0);}
+.start-btn:disabled{opacity:.6;pointer-events:none;}
+
+/* ═══════════════════════════════════════════════ GAME SCREEN */
+#screenGame{flex-direction:column;padding-bottom:20px;}
+
+/* TOP BAR */
+.topbar{
+  background:var(--surface);border-bottom:1.5px solid var(--border);
+  padding:10px 16px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+}
+.player-chip{display:flex;align-items:center;gap:8px;}
+.ava{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--a2));
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0;}
+.pname{font-weight:800;font-size:13px;line-height:1.2;}
+.pmeta{font-size:11px;color:var(--muted);}
+.score-chip{display:flex;align-items:center;gap:5px;background:var(--s2);border:1.5px solid var(--border);
+  border-radius:20px;padding:6px 12px;font-weight:800;font-size:15px;}
+.score-chip .star{color:var(--gold);}
+.tbr{display:flex;align-items:center;gap:8px;}
+.ico-btn{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--border);background:var(--s2);
+  color:var(--muted);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;
+  transition:.2s;font-family:inherit;}
+.ico-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* PROGRESS */
+.prog-wrap{padding:12px 16px 0;}
+.prog-info{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;}
+.prog-track{height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--a2));border-radius:4px;transition:width .6s ease;}
+
+/* WORD META */
+.word-meta{padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.m-tag{display:inline-flex;align-items:center;gap:4px;background:var(--s2);border:1.5px solid var(--border);
+  border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;color:var(--muted);}
+.hint-btn{margin-left:auto;background:#fef3c7;border:1.5px solid #fcd34d;color:#92400e;
+  border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;
+  transition:.2s;font-family:'Nunito',sans-serif;display:flex;align-items:center;gap:4px;}
+.hint-btn:hover{background:#fcd34d;}
+[data-dark] .hint-btn{background:#3a2000;border-color:#92400e;color:#fcd34d;}
+[data-dark] .hint-btn:hover{background:#92400e;color:#fff;}
+
+/* WORD ICON */
+.word-vis{text-align:center;padding:14px 16px 6px;}
+.word-icon-big{font-size:72px;display:block;line-height:1;animation:iconWobble 3s ease-in-out infinite;}
+@keyframes iconWobble{0%,100%{transform:rotate(-4deg) scale(1);}50%{transform:rotate(4deg) scale(1.06);}}
+
+/* HINT TEXT */
+.hint-text{margin:0 16px 10px;background:var(--s2);border:1.5px solid var(--border);
+  border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;
+  display:none;animation:fadeUp .25s ease;}
+.hint-text.show{display:block;}
+
+/* WORD label */
+.word-label{text-align:center;padding:0 16px 6px;}
+.word-length-info{font-size:12px;color:var(--muted);font-weight:700;background:var(--s2);
+  display:inline-block;border-radius:20px;padding:3px 10px;border:1.5px solid var(--border);}
+
+/* SLOTS */
+.slots-area{padding:8px 16px 14px;display:flex;justify-content:center;flex-wrap:wrap;gap:7px;min-height:70px;}
+.slot{
+  width:48px;height:54px;border-radius:12px;
+  border:2.5px dashed var(--accent);background:var(--s2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Baloo 2',sans-serif;font-weight:800;font-size:20px;color:var(--accent);
+  cursor:pointer;transition:all .18s;position:relative;user-select:none;
+}
+.slot.filled{
+  background:var(--accent);border-style:solid;border-color:var(--accent);
+  color:#fff;animation:slotPop .2s ease;
+}
+@keyframes slotPop{0%{transform:scale(.7);}60%{transform:scale(1.12);}100%{transform:scale(1);}}
+.slot.correct{background:var(--a3);border-color:var(--a3);animation:slotCorrect .4s ease;}
+@keyframes slotCorrect{0%,100%{transform:scale(1);}50%{transform:scale(1.15) rotate(5deg);}}
+.slot.wrong{background:var(--red);border-color:var(--red);animation:slotWrong .35s ease;}
+@keyframes slotWrong{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+.slot-space{width:14px;cursor:default;background:transparent;border:none;}
+
+/* LETTERS */
+.letters-label{text-align:center;font-size:10px;font-weight:800;color:var(--muted);
+  letter-spacing:1.5px;text-transform:uppercase;padding:0 16px;margin-bottom:8px;}
+.letters-area{padding:0 12px 14px;display:flex;justify-content:center;flex-wrap:wrap;gap:9px;min-height:72px;}
+
+.tile{
+  width:54px;height:60px;border-radius:15px;border:none;
+  font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;color:#fff;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;user-select:none;position:relative;
+  box-shadow:0 4px 0 rgba(0,0,0,.22);
+}
+.tile:hover{transform:translateY(-4px);box-shadow:0 8px 0 rgba(0,0,0,.22);}
+.tile:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.22);}
+.tile.used{opacity:.28;pointer-events:none;}
+/* Colors */
+.tile[data-c="0"]{background:#6366f1;}
+.tile[data-c="1"]{background:#ec4899;}
+.tile[data-c="2"]{background:#10b981;}
+.tile[data-c="3"]{background:#f59e0b;}
+.tile[data-c="4"]{background:#3b82f6;}
+.tile[data-c="5"]{background:#8b5cf6;}
+[data-dark] .tile[data-c="0"]{background:#4f46e5;}
+[data-dark] .tile[data-c="1"]{background:#be185d;}
+[data-dark] .tile[data-c="2"]{background:#059669;}
+[data-dark] .tile[data-c="3"]{background:#d97706;}
+[data-dark] .tile[data-c="4"]{background:#2563eb;}
+[data-dark] .tile[data-c="5"]{background:#7c3aed;}
+
+/* ACTION BTNS */
+.action-row{display:flex;gap:10px;padding:0 16px 16px;justify-content:center;}
+.act-btn{flex:1;max-width:200px;padding:13px 16px;border-radius:14px;border:none;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;
+  transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-check{background:linear-gradient(135deg,var(--a3),#059669);color:#fff;box-shadow:0 4px 16px rgba(16,185,129,.4);}
+.btn-check:hover{transform:translateY(-2px);}
+.btn-clear{background:var(--s2);border:1.5px solid var(--border);color:var(--muted);}
+.btn-clear:hover{background:var(--border);}
+
+/* LOADING SCREEN */
+#screenLoad{flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+.spin{width:52px;height:52px;border-radius:50%;border:4px solid var(--border);border-top-color:var(--accent);animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.load-txt{font-weight:700;color:var(--muted);font-size:15px;}
+
+/* RESULT OVERLAY */
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:16px;}
+.overlay.show{display:flex;}
+.ov-card{background:var(--surface);border:1.5px solid var(--border);border-radius:24px;padding:32px 28px;
+  max-width:400px;width:100%;text-align:center;animation:fadeUp .3s ease;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);}
+.ov-emoji{font-size:72px;display:block;margin-bottom:12px;}
+.ov-title{font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:800;margin-bottom:6px;}
+.ov-word{font-family:'Baloo 2',sans-serif;font-size:30px;font-weight:800;color:var(--accent);
+  letter-spacing:4px;margin:8px 0 12px;text-transform:uppercase;}
+.ov-pts{font-size:40px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--a2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.ov-detail{font-size:13px;color:var(--muted);margin-bottom:6px;line-height:1.6;}
+.ov-stars{font-size:28px;margin-bottom:20px;}
+.ov-btn{width:100%;padding:14px;border:none;border-radius:14px;font-family:'Nunito',sans-serif;
+  font-weight:800;font-size:16px;cursor:pointer;transition:.2s;
+  background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;
+  box-shadow:0 4px 16px rgba(99,102,241,.4);}
+.ov-btn:hover{transform:translateY(-2px);}
+
+/* FINAL SCREEN */
+#screenFinal{flex-direction:column;align-items:center;justify-content:center;padding:16px;}
+.final-card{background:var(--surface);border:1.5px solid var(--border);border-radius:24px;padding:36px 28px;
+  max-width:440px;width:100%;text-align:center;box-shadow:var(--shadow);animation:fadeUp .5s ease;}
+.final-trophy{font-size:80px;display:block;margin-bottom:12px;animation:tropySpin 1s ease;}
+@keyframes tropySpin{0%{transform:scale(0) rotate(-180deg);}60%{transform:scale(1.2) rotate(10deg);}100%{transform:scale(1) rotate(0);}}
+.final-title{font-family:'Baloo 2',sans-serif;font-size:28px;font-weight:800;margin-bottom:4px;}
+.final-sub{color:var(--muted);font-size:14px;margin-bottom:20px;}
+.stats-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.stat-c{background:var(--s2);border:1.5px solid var(--border);border-radius:14px;padding:14px 8px;}
+.stat-v{font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:800;color:var(--accent);}
+.stat-l{font-size:11px;color:var(--muted);margin-top:2px;font-weight:700;}
+.save-msg{font-size:13px;margin-bottom:16px;padding:10px;border-radius:10px;background:var(--s2);}
+.save-msg.ok{color:var(--a3);}
+.save-msg.err{color:var(--red);}
+.final-btns{display:flex;gap:10px;flex-direction:column;}
+.f-btn{padding:14px;border-radius:14px;border:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;cursor:pointer;transition:.2s;}
+.f-btn-main{background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;box-shadow:0 4px 16px rgba(99,102,241,.4);}
+.f-btn-ghost{background:var(--s2);border:1.5px solid var(--border);color:var(--text);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(12px);
+  background:var(--text);color:var(--bg);border-radius:20px;padding:10px 20px;
+  font-weight:700;font-size:13px;opacity:0;transition:.3s;z-index:300;white-space:nowrap;
+  pointer-events:none;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* CONFETTI */
+.cf{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:400;animation:cfFall 2.5s ease-in forwards;}
+@keyframes cfFall{0%{transform:translateY(-5px) rotate(0);opacity:1;}100%{transform:translateY(105vh) rotate(720deg);opacity:0;}}
+
+/* RESPONSIVE */
+@media(max-width:420px){
+  .tile{width:46px;height:52px;font-size:19px;}
+  .slot{width:42px;height:48px;font-size:18px;}
+  .setup-card{padding:20px 16px;}
+  .row2{grid-template-columns:1fr;}
+}
+@media(max-width:360px){
+  .tile{width:40px;height:46px;font-size:17px;}
+  .slot{width:38px;height:44px;font-size:16px;}
+  .word-icon-big{font-size:56px;}
+}
+</style>
+</head>
+<body>
+<div class="bg-orb"></div>
+<div class="bg-orb"></div>
+<div class="bg-orb"></div>
+
+<div id="app">
+
+<!-- ═══════ LOADING ═══════ -->
+<div id="screenLoad" class="screen show">
+  <div class="spin"></div>
+  <div class="load-txt" id="loadTxt">Yuklanmoqda...</div>
+</div>
+
+<!-- ═══════ SETUP ═══════ -->
+<div id="screenSetup" class="screen">
+  <div class="setup-wrap">
+    <div class="logo-block">
+      <span class="logo-emoji">🔤</span>
+      <div class="logo-title" id="ltitle">So'z Topish</div>
+      <div class="logo-sub" id="lsub">Harflarni bosib so'zni top!</div>
+    </div>
+
+    <div class="setup-card">
+      <!-- Lang + Theme -->
+      <div class="toprow">
+        <div class="seg-group" id="langGrp">
+          <button class="seg-btn on" onclick="setLang('uz',this)">🇺🇿 UZ</button>
+          <button class="seg-btn"   onclick="setLang('ru',this)">🇷🇺 RU</button>
+          <button class="seg-btn"   onclick="setLang('en',this)">🇬🇧 EN</button>
+        </div>
+        <div class="seg-group" style="flex:0 0 auto;">
+          <button class="seg-btn on" id="btnLight" onclick="setTheme(false,this)">☀️</button>
+          <button class="seg-btn"   id="btnDark"  onclick="setTheme(true,this)">🌙</button>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field"><label id="lName">Ism Familiya</label>
+          <input id="iName" type="text" placeholder="Aziz Karimov" autocomplete="name"></div>
+        <div class="field"><label id="lClass">Sinf / Guruh</label>
+          <input id="iClass" type="text" placeholder="5-A"></div>
+      </div>
+
+      <div class="field">
+        <label id="lFan">Fan</label>
+        <select id="iFan"><option value="" id="optSel">— Yuklash uchun URL kiriting —</option></select>
+      </div>
+
+      <!-- API URL -->
+      <div class="api-box">
+        <div class="api-box-label" id="lApi">🔗 API URL (ustoz beradi)</div>
+        <input id="iApi" type="text" placeholder="https://script.google.com/macros/s/.../exec"
+          oninput="onApiChange()" autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="err-box" id="errBox"></div>
+
+      <button class="start-btn" id="startBtn" onclick="startGame()">
+        <span id="startBtnTxt">🚀 Boshlash!</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ GAME ═══════ -->
+<div id="screenGame" class="screen">
+  <div class="topbar">
+    <div class="player-chip">
+      <div class="ava" id="topAva">A</div>
+      <div>
+        <div class="pname" id="topName">O'yinchi</div>
+        <div class="pmeta" id="topMeta">5-A • Matematika</div>
+      </div>
+    </div>
+    <div class="tbr">
+      <div class="score-chip"><span class="star">⭐</span><span id="topScore">0</span></div>
+      <button class="ico-btn" onclick="toggleTheme()" title="Tema">🌙</button>
+      <button class="ico-btn" onclick="backHome()" title="Chiqish">🏠</button>
+    </div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-info"><span id="progTxt">1 / 10</span><span id="progPct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="word-meta">
+    <div class="m-tag" id="tagFan">📚</div>
+    <div class="m-tag" id="tagKat">🏷</div>
+    <div class="m-tag" id="tagDaraja">🟡 O'rta</div>
+    <button class="hint-btn" onclick="showHint()" id="hintBtn">💡 Ko'rsatma</button>
+  </div>
+
+  <div class="word-vis">
+    <span class="word-icon-big" id="wordIcon">❓</span>
+  </div>
+
+  <div class="hint-text" id="hintText"></div>
+
+  <div class="word-label">
+    <span class="word-length-info" id="wordLenInfo">? ta harf</span>
+  </div>
+
+  <div class="slots-area" id="slotsArea"></div>
+
+  <div class="letters-label" id="llabel">HARFLARNI BOS</div>
+  <div class="letters-area" id="letArea"></div>
+
+  <div class="action-row">
+    <button class="act-btn btn-clear" onclick="clearAll()" id="btnClear">🗑 Tozalash</button>
+    <button class="act-btn btn-check" onclick="checkAns()" id="btnCheck">✅ Tekshirish</button>
+  </div>
+</div>
+
+<!-- ═══════ FINAL ═══════ -->
+<div id="screenFinal" class="screen">
+  <div class="final-card">
+    <span class="final-trophy">🏆</span>
+    <div class="final-title" id="fTitle">Tabriklaymiz!</div>
+    <div class="final-sub" id="fSub">Barcha so'zlarni topdingiz</div>
+    <div class="stats-g">
+      <div class="stat-c"><div class="stat-v" id="fBall">0</div><div class="stat-l" id="flBall">Ball</div></div>
+      <div class="stat-c"><div class="stat-v" id="fTogri">0/0</div><div class="stat-l" id="flTogri">To'g'ri</div></div>
+      <div class="stat-c"><div class="stat-v" id="fVaqt">0s</div><div class="stat-l" id="flVaqt">Vaqt</div></div>
+    </div>
+    <div class="save-msg" id="saveMsg">💾 Natijalar saqlanmoqda...</div>
+    <div class="final-btns">
+      <button class="f-btn f-btn-main" id="fBtnAgain" onclick="location.reload()">🔄 Qayta O'ynash</button>
+      <button class="f-btn f-btn-ghost" id="fBtnHome" onclick="backHome()">🏠 Bosh sahifa</button>
+    </div>
+  </div>
+</div>
+
+<!-- WORD RESULT OVERLAY -->
+<div class="overlay" id="ovResult">
+  <div class="ov-card">
+    <span class="ov-emoji" id="ovEmoji">🎉</span>
+    <div class="ov-title" id="ovTitle">Ajoyib!</div>
+    <div class="ov-word" id="ovWord">SO'Z</div>
+    <div class="ov-pts" id="ovPts">+10</div>
+    <div class="ov-detail" id="ovDetail"></div>
+    <div class="ov-stars" id="ovStars">⭐⭐⭐</div>
+    <button class="ov-btn" id="ovNextBtn" onclick="nextWord()">➡️ Keyingi So'z</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   TRANSLATIONS
+═══════════════════════════════════════════════════════ */
+const TR = {
+  uz:{
+    logoTitle:"So'z Topish O'yini",logoSub:"Harflarni bosib so'zni top!",
+    lName:"👤 Ism Familiya",lClass:"🏫 Sinf / Guruh",lFan:"📚 Fan",
+    lApi:"🔗 API URL (ustoz beradi)",startBtn:"🚀 Boshlash!",
+    llabel:"HARFLARNI BOS",btnCheck:"✅ Tekshirish",btnClear:"🗑 Tozalash",
+    hintBtn:"💡 Ko'rsatma",hintUsed:"Ko'rsatma (-5 ball)",
+    correct:"To'g'ri! 🎉",wrong:"Noto'g'ri, qayta urining",
+    next:"➡️ Keyingi So'z",finish:"🏁 Yakunlash",
+    finalTitle:"Tabriklaymiz! 🎊",finalSub:"Barcha so'zlarni topdingiz!",
+    flBall:"Ball",flTogri:"To'g'ri",flVaqt:"Vaqt",
+    playAgain:"🔄 Qayta O'ynash",goHome:"🏠 Bosh sahifa",
+    saving:"💾 Natijalar saqlanmoqda...",saved:"✅ Natijalar saqlandi!",
+    saveFail:"⚠️ Saqlashda xato. Ustozga ayting.",
+    errName:"Ism Familiya kiriting!",errClass:"Sinf kiriting!",
+    errFan:"Fan tanlang!",errApi:"API URL kiriting!",
+    errLoad:"So'zlar yuklanmadi. URL ni tekshiring!",
+    noWords:"Bu fanda so'zlar yo'q. Ustoz so'z qo'shishi kerak.",
+    loading:"Yuklanmoqda...",loadWords:"So'zlar yuklanmoqda...",
+    harfSoni:" ta harf",easy:"🟢 Oson",medium:"🟡 O'rta",hard:"🔴 Qiyin",
+    optSel:"— Fan tanlang —",
+  },
+  ru:{
+    logoTitle:"Найди Слово",logoSub:"Нажимай буквы и найди слово!",
+    lName:"👤 Имя Фамилия",lClass:"🏫 Класс / Группа",lFan:"📚 Предмет",
+    lApi:"🔗 URL API (от учителя)",startBtn:"🚀 Начать!",
+    llabel:"НАЖИМАЙ БУКВЫ",btnCheck:"✅ Проверить",btnClear:"🗑 Очистить",
+    hintBtn:"💡 Подсказка",hintUsed:"Подсказка (-5 очков)",
+    correct:"Правильно! 🎉",wrong:"Неправильно, попробуй ещё",
+    next:"➡️ Следующее слово",finish:"🏁 Завершить",
+    finalTitle:"Поздравляем! 🎊",finalSub:"Все слова найдены!",
+    flBall:"Очки",flTogri:"Правильно",flVaqt:"Время",
+    playAgain:"🔄 Играть снова",goHome:"🏠 Главная",
+    saving:"💾 Сохранение...",saved:"✅ Результаты сохранены!",
+    saveFail:"⚠️ Ошибка сохранения.",
+    errName:"Введите имя и фамилию!",errClass:"Введите класс!",
+    errFan:"Выберите предмет!",errApi:"Введите URL API!",
+    errLoad:"Ошибка загрузки слов!",noWords:"Нет слов для этого предмета.",
+    loading:"Загрузка...",loadWords:"Загрузка слов...",
+    harfSoni:" букв(ы)",easy:"🟢 Лёгкий",medium:"🟡 Средний",hard:"🔴 Сложный",
+    optSel:"— Выберите предмет —",
+  },
+  en:{
+    logoTitle:"Word Finder",logoSub:"Tap letters to find the word!",
+    lName:"👤 Full Name",lClass:"🏫 Class / Group",lFan:"📚 Subject",
+    lApi:"🔗 API URL (from teacher)",startBtn:"🚀 Start!",
+    llabel:"TAP THE LETTERS",btnCheck:"✅ Check",btnClear:"🗑 Clear",
+    hintBtn:"💡 Hint",hintUsed:"Hint used (-5 pts)",
+    correct:"Correct! 🎉",wrong:"Wrong, try again",
+    next:"➡️ Next Word",finish:"🏁 Finish",
+    finalTitle:"Congratulations! 🎊",finalSub:"All words found!",
+    flBall:"Score",flTogri:"Correct",flVaqt:"Time",
+    playAgain:"🔄 Play Again",goHome:"🏠 Home",
+    saving:"💾 Saving...",saved:"✅ Results saved!",
+    saveFail:"⚠️ Save failed. Tell your teacher.",
+    errName:"Enter your full name!",errClass:"Enter your class!",
+    errFan:"Select a subject!",errApi:"Enter the API URL!",
+    errLoad:"Failed to load words!",noWords:"No words found for this subject.",
+    loading:"Loading...",loadWords:"Loading words...",
+    harfSoni:" letters",easy:"🟢 Easy",medium:"🟡 Medium",hard:"🔴 Hard",
+    optSel:"— Select subject —",
+  }
+};
+
+/* ═══════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════ */
+let lang = localStorage.getItem('soz_lang') || 'uz';
+let dark = localStorage.getItem('soz_dark') === '1';
+let apiUrl = '';
+let words = [];
+let wi = 0; // word index
+let score = 0;
+let correctCnt = 0;
+let missedCnt = 0;
+let startMs = 0;
+let hintShown = false;
+let hintPenalty = false;
+let slotData = []; // null=space, ''=empty, 'X'=filled
+let pickedLetters = []; // {si, li, ch, el}
+let wrongWords = [];
+
+const T = () => TR[lang];
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', async () => {
+  applyDark(dark);
+  applyLang();
+
+  // Read API from URL param
+  const params = new URLSearchParams(location.search);
+  const paramApi = params.get('api') || params.get('url') || '';
+  if (paramApi) {
+    apiUrl = paramApi;
+    document.getElementById('iApi').value = paramApi;
+  } else {
+    const saved = localStorage.getItem('soz_api') || '';
+    if (saved) {
+      apiUrl = saved;
+      document.getElementById('iApi').value = saved;
+    }
+  }
+
+  if (apiUrl) {
+    await loadFans();
+  }
+
+  showScreen('screenSetup');
+});
+
+/* ═══════════════════════════════════════════════════════
+   SCREENS
+═══════════════════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('show'));
+  document.getElementById(id).classList.add('show');
+}
+
+/* ═══════════════════════════════════════════════════════
+   LANG / THEME
+═══════════════════════════════════════════════════════ */
+function setLang(l, btn) {
+  lang = l;
+  localStorage.setItem('soz_lang', l);
+  document.querySelectorAll('#langGrp .seg-btn').forEach(b => b.classList.remove('on'));
+  btn?.classList.add('on');
+  applyLang();
+}
+
+function applyLang() {
+  const t = T();
+  document.getElementById('ltitle').textContent = t.logoTitle;
+  document.getElementById('lsub').textContent   = t.logoSub;
+  document.getElementById('lName').textContent  = t.lName;
+  document.getElementById('lClass').textContent = t.lClass;
+  document.getElementById('lFan').textContent   = t.lFan;
+  document.getElementById('lApi').textContent   = t.lApi;
+  document.getElementById('startBtnTxt').textContent = t.startBtn;
+  document.getElementById('llabel').textContent = t.llabel;
+  document.getElementById('btnCheck').lastChild.nodeValue = ' ' + t.btnCheck.slice(2);
+  document.getElementById('optSel').textContent  = t.optSel;
+
+  // Sync lang buttons
+  document.querySelectorAll('#langGrp .seg-btn').forEach(b => {
+    if (b.getAttribute('onclick')?.includes(`'${lang}'`)) b.classList.add('on');
+    else b.classList.remove('on');
+  });
+}
+
+function setTheme(isDark, btn) {
+  dark = isDark;
+  localStorage.setItem('soz_dark', isDark ? '1' : '0');
+  applyDark(isDark);
+  document.getElementById('btnLight').classList.toggle('on', !isDark);
+  document.getElementById('btnDark').classList.toggle('on', isDark);
+}
+
+function toggleTheme() {
+  dark = !dark;
+  localStorage.setItem('soz_dark', dark ? '1' : '0');
+  applyDark(dark);
+  document.getElementById('btnLight').classList.toggle('on', !dark);
+  document.getElementById('btnDark').classList.toggle('on', dark);
+}
+
+function applyDark(d) {
+  if (d) document.body.setAttribute('data-dark','');
+  else document.body.removeAttribute('data-dark');
+}
+
+/* ═══════════════════════════════════════════════════════
+   API
+═══════════════════════════════════════════════════════ */
+async function apiFetch(params) {
+  const url = apiUrl + '?' + new URLSearchParams(params);
+  const res = await fetch(url, {
+    method: 'GET',
+    mode: 'cors',
+    redirect: 'follow',
+  });
+  return res.json();
+}
+
+async function apiPost(body) {
+  const res = await fetch(apiUrl, {
+    method: 'POST',
+    mode: 'cors',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return res.json();
+}
+
+/* ═══════════════════════════════════════════════════════
+   LOAD FANS
+═══════════════════════════════════════════════════════ */
+async function loadFans() {
+  if (!apiUrl) return;
+  setLoadText(T().loading);
+  showScreen('screenLoad');
+  try {
+    const data = await apiFetch({ action: 'subjects' });
+    const sel = document.getElementById('iFan');
+    sel.innerHTML = `<option value="">${T().optSel}</option>`;
+    if (data.fans) {
+      data.fans.forEach(f => {
+        const o = document.createElement('option');
+        o.value = f; o.textContent = f;
+        sel.appendChild(o);
+      });
+    }
+  } catch(e) {
+    // fallback demo
+    const sel = document.getElementById('iFan');
+    sel.innerHTML = `<option value="">${T().optSel}</option><option value="Demo">🎮 Demo</option>`;
+  }
+  showScreen('screenSetup');
+}
+
+function onApiChange() {
+  apiUrl = document.getElementById('iApi').value.trim();
+  if (apiUrl) { localStorage.setItem('soz_api', apiUrl); loadFans(); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   START GAME
+═══════════════════════════════════════════════════════ */
+async function startGame() {
+  const t = T();
+  const name  = document.getElementById('iName').value.trim();
+  const cls   = document.getElementById('iClass').value.trim();
+  const fan   = document.getElementById('iFan').value;
+  const api   = document.getElementById('iApi').value.trim();
+  const errEl = document.getElementById('errBox');
+  errEl.style.display = 'none';
+
+  const showErr = msg => { errEl.textContent = msg; errEl.style.display = 'block'; };
+
+  if (!name) return showErr(t.errName);
+  if (!cls)  return showErr(t.errClass);
+  if (!fan)  return showErr(t.errFan);
+  if (!api)  return showErr(t.errApi);
+
+  apiUrl = api;
+  localStorage.setItem('soz_api', api);
+
+  const btn = document.getElementById('startBtn');
+  btn.disabled = true;
+  document.getElementById('startBtnTxt').textContent = '⏳ Yuklanmoqda...';
+
+  setLoadText(t.loadWords);
+  showScreen('screenLoad');
+
+  try {
+    const data = await apiFetch({ action: 'words', fan, til: lang });
+    if (!data.words || !data.words.length) {
+      showScreen('screenSetup');
+      btn.disabled = false;
+      document.getElementById('startBtnTxt').textContent = t.startBtn;
+      return showErr(t.noWords);
+    }
+    words = data.words;
+  } catch(e) {
+    showScreen('screenSetup');
+    btn.disabled = false;
+    document.getElementById('startBtnTxt').textContent = t.startBtn;
+    return showErr(t.errLoad);
+  }
+
+  // Setup game state
+  score = 0; correctCnt = 0; missedCnt = 0; wi = 0;
+  wrongWords = [];
+  startMs = Date.now();
+
+  // Setup topbar
+  document.getElementById('topAva').textContent  = name[0].toUpperCase();
+  document.getElementById('topName').textContent = name;
+  document.getElementById('topMeta').textContent = `${cls} • ${fan}`;
+
+  showScreen('screenGame');
+  loadWord();
+
+  // Store player info
+  window._player = { name, cls, fan };
+}
+
+function setLoadText(t) {
+  document.getElementById('loadTxt').textContent = t;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LOAD WORD
+═══════════════════════════════════════════════════════ */
+function loadWord() {
+  const t = T();
+  hintShown = false; hintPenalty = false;
+  pickedLetters = [];
+
+  const w = words[wi];
+  const wordUpper = w.soz.toUpperCase().trim();
+
+  // Update meta
+  document.getElementById('wordIcon').textContent = w.icon || '❓';
+  document.getElementById('tagFan').textContent = `📚 ${w.fan || ''}`;
+  document.getElementById('tagKat').textContent = `🏷 ${w.kategoriya || ''}`;
+  document.getElementById('tagDaraja').textContent =
+    w.daraja === 'easy' ? t.easy : w.daraja === 'hard' ? t.hard : t.medium;
+  document.getElementById('hintText').textContent = w.izoh || '';
+  document.getElementById('hintText').className = 'hint-text';
+  document.getElementById('hintBtn').textContent = t.hintBtn;
+
+  const parts = wordUpper.split(' ');
+  const totalChars = parts.reduce((s,p) => s + p.length, 0);
+  document.getElementById('wordLenInfo').textContent = totalChars + t.harfSoni;
+
+  // Progress
+  const pct = Math.round((wi / words.length) * 100);
+  document.getElementById('progTxt').textContent = `${wi+1} / ${words.length}`;
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('progFill').style.width = pct + '%';
+
+  document.getElementById('topScore').textContent = score;
+
+  buildSlots(parts);
+  buildLetters(parts);
+}
+
+/* ═══════════════════════════════════════════════════════
+   BUILD SLOTS
+═══════════════════════════════════════════════════════ */
+function buildSlots(parts) {
+  const area = document.getElementById('slotsArea');
+  area.innerHTML = '';
+  slotData = [];
+
+  parts.forEach((part, pi) => {
+    if (pi > 0) {
+      const sp = document.createElement('div');
+      sp.className = 'slot slot-space';
+      area.appendChild(sp);
+      slotData.push(null); // space marker
+    }
+    for (let i = 0; i < part.length; i++) {
+      const sl = document.createElement('div');
+      sl.className = 'slot';
+      const si = slotData.length;
+      sl.dataset.si = si;
+      sl.addEventListener('click', () => removeFromSlot(si));
+      area.appendChild(sl);
+      slotData.push('');
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   BUILD LETTERS
+═══════════════════════════════════════════════════════ */
+function buildLetters(parts) {
+  const area = document.getElementById('letArea');
+  area.innerHTML = '';
+
+  const wordChars = parts.join('').split('');
+
+  // Extra noise letters
+  const extras = generateExtraLetters(wordChars);
+  const allLetters = [...wordChars.map((c,i) => ({c, orig:true, li:i}))];
+  extras.forEach((c,i) => allLetters.push({c, orig:false, li: wordChars.length+i}));
+  allLetters.sort(() => Math.random() - 0.5);
+
+  allLetters.forEach((item, i) => {
+    const tile = document.createElement('button');
+    tile.className = 'tile';
+    tile.setAttribute('data-c', i % 6);
+    tile.textContent = item.c;
+    tile.dataset.li = i;
+    tile.addEventListener('click', () => pickLetter(i, item.c, tile));
+    area.appendChild(tile);
+  });
+}
+
+function generateExtraLetters(wordChars) {
+  // Letters that look similar or from same region
+  const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const uz_extra = "ABCDEGHIKLMNORSTUVYZ"; // common Uzbek chars
+  const count = Math.max(3, Math.ceil(wordChars.length * 0.45));
+  const extras = [];
+  for (let i = 0; i < count; i++) {
+    extras.push(uz_extra[Math.floor(Math.random() * uz_extra.length)]);
+  }
+  return extras;
+}
+
+/* ═══════════════════════════════════════════════════════
+   PICK LETTER
+═══════════════════════════════════════════════════════ */
+function pickLetter(li, ch, el) {
+  if (el.classList.contains('used')) return;
+
+  // Find first empty slot
+  const si = slotData.findIndex((s, i) => s !== null && s === '');
+  if (si === -1) return;
+
+  slotData[si] = ch;
+  el.classList.add('used');
+
+  const slotEl = document.querySelector(`.slot[data-si="${si}"]`);
+  if (slotEl) {
+    slotEl.textContent = ch;
+    slotEl.classList.add('filled');
+  }
+  pickedLetters.push({ si, li, ch, el });
+
+  // Auto-check when all slots filled
+  const allFilled = slotData.every(s => s === null || s !== '');
+  if (allFilled) setTimeout(checkAns, 280);
+}
+
+/* ═══════════════════════════════════════════════════════
+   REMOVE FROM SLOT
+═══════════════════════════════════════════════════════ */
+function removeFromSlot(si) {
+  if (slotData[si] === null || slotData[si] === '') return;
+  const entry = pickedLetters.find(p => p.si === si);
+  if (entry) { entry.el.classList.remove('used'); }
+  pickedLetters = pickedLetters.filter(p => p.si !== si);
+  slotData[si] = '';
+  const slotEl = document.querySelector(`.slot[data-si="${si}"]`);
+  if (slotEl) { slotEl.textContent = ''; slotEl.classList.remove('filled','correct','wrong'); }
+}
+
+function clearAll() {
+  slotData = slotData.map(s => s === null ? null : '');
+  document.querySelectorAll('.slot.filled').forEach(s => {
+    s.textContent = ''; s.classList.remove('filled','correct','wrong');
+  });
+  document.querySelectorAll('.tile').forEach(t => t.classList.remove('used'));
+  pickedLetters = [];
+}
+
+/* ═══════════════════════════════════════════════════════
+   SHOW HINT
+═══════════════════════════════════════════════════════ */
+function showHint() {
+  const ht = document.getElementById('hintText');
+  if (!ht.classList.contains('show')) {
+    ht.classList.add('show');
+    if (!hintPenalty) {
+      hintPenalty = true;
+      score = Math.max(0, score - 5);
+      document.getElementById('topScore').textContent = score;
+      toast(T().hintUsed);
+    }
+  } else {
+    ht.classList.remove('show');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   CHECK ANSWER
+═══════════════════════════════════════════════════════ */
+function checkAns() {
+  const answer = slotData.filter(s => s !== null).join('');
+  const correct = words[wi].soz.toUpperCase().replace(/\s/g,'');
+
+  if (answer === correct) {
+    // CORRECT
+    document.querySelectorAll('.slot.filled').forEach(s => {
+      s.classList.remove('wrong'); s.classList.add('correct');
+    });
+    document.querySelectorAll('.tile').forEach(t => t.classList.add('used'));
+
+    const pts = hintPenalty ? 5 : 10;
+    score += pts; correctCnt++;
+    document.getElementById('topScore').textContent = score;
+
+    setTimeout(() => showWordResult(true, pts), 450);
+  } else {
+    // WRONG
+    document.querySelectorAll('.slot.filled').forEach(s => s.classList.add('wrong'));
+    toast(T().wrong);
+    setTimeout(() => {
+      document.querySelectorAll('.slot').forEach(s => s.classList.remove('wrong'));
+      clearAll();
+    }, 700);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   WORD RESULT OVERLAY
+═══════════════════════════════════════════════════════ */
+function showWordResult(ok, pts) {
+  const t = T();
+  const w = words[wi];
+  document.getElementById('ovEmoji').textContent   = ok ? '🎉' : '😢';
+  document.getElementById('ovTitle').textContent   = ok ? t.correct : t.wrong;
+  document.getElementById('ovWord').textContent    = w.soz.toUpperCase();
+  document.getElementById('ovPts').textContent     = ok ? `+${pts}` : '+0';
+  document.getElementById('ovDetail').textContent  = w.izoh || '';
+  document.getElementById('ovStars').textContent   = pts >= 10 ? '⭐⭐⭐' : pts >= 5 ? '⭐⭐' : '⭐';
+  document.getElementById('ovNextBtn').textContent = wi < words.length - 1 ? t.next : t.finish;
+  document.getElementById('ovResult').classList.add('show');
+  if (ok) confetti();
+}
+
+function nextWord() {
+  document.getElementById('ovResult').classList.remove('show');
+  wi++;
+  if (wi >= words.length) { showFinalScreen(); return; }
+  loadWord();
+}
+
+/* ═══════════════════════════════════════════════════════
+   FINAL SCREEN
+═══════════════════════════════════════════════════════ */
+async function showFinalScreen() {
+  const t = T();
+  const elapsed = Math.round((Date.now() - startMs) / 1000);
+  const p = window._player || {};
+
+  document.getElementById('fTitle').textContent = t.finalTitle;
+  document.getElementById('fSub').textContent   = t.finalSub;
+  document.getElementById('fBall').textContent  = score;
+  document.getElementById('fTogri').textContent = `${correctCnt}/${words.length}`;
+  document.getElementById('fVaqt').textContent  = elapsed + 's';
+  document.getElementById('flBall').textContent = t.flBall;
+  document.getElementById('flTogri').textContent= t.flTogri;
+  document.getElementById('flVaqt').textContent = t.flVaqt;
+  document.getElementById('fBtnAgain').textContent = t.playAgain;
+  document.getElementById('fBtnHome').textContent  = t.goHome;
+
+  showScreen('screenFinal');
+  confetti();
+
+  const saveEl = document.getElementById('saveMsg');
+  saveEl.textContent = t.saving;
+  saveEl.className = 'save-msg';
+
+  try {
+    const res = await apiPost({
+      action: 'saveResult',
+      ism: p.name, sinf: p.cls, fan: p.fan,
+      ball: score, togri: correctCnt, jami: words.length,
+      vaqt: elapsed, til: lang,
+      sana: new Date().toLocaleString('uz'),
+      xatoSozlar: wrongWords,
+    });
+    if (res.ok) { saveEl.textContent = t.saved; saveEl.className = 'save-msg ok'; }
+    else throw new Error(res.error);
+  } catch(e) {
+    saveEl.textContent = t.saveFail;
+    saveEl.className = 'save-msg err';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════════ */
+function backHome() {
+  if (confirm('O\'yindan chiqasizmi?')) location.reload();
+}
+
+let _tt;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(_tt);
+  _tt = setTimeout(() => el.classList.remove('on'), 2200);
+}
+
+function confetti() {
+  const cols = ['#6366f1','#ec4899','#10b981','#f59e0b','#ef4444','#3b82f6','#8b5cf6'];
+  for (let i = 0; i < 50; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'cf';
+      el.style.cssText = `left:${Math.random()*100}%;top:-8px;background:${cols[i%cols.length]};` +
+        `transform:rotate(${Math.random()*360}deg);` +
+        `animation-delay:${Math.random()*.4}s;animation-duration:${1.8+Math.random()*1.4}s;`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }, i * 25);
+  }
+}
+</script>
+</body>
+</html>
